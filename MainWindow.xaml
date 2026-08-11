@@ -1,0 +1,491 @@
+﻿<Window x:Class="ECHO_OS.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ECHO OS — The Living Operating System"
+        WindowStyle="SingleBorderWindow"
+        AllowsTransparency="False"
+        ShowInTaskbar="True"
+        Background="Black"
+        WindowState="Maximized"
+        SizeChanged="Window_SizeChanged"
+        Loaded="Window_Loaded"
+        MouseDown="Window_MouseDown">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="CyanGlow" Color="#00FFFF"/>
+        <SolidColorBrush x:Key="TextBright" Color="#00FFFF"/>
+        <SolidColorBrush x:Key="TextDim" Color="#33CCCC"/>
+
+        <DropShadowEffect x:Key="CyanGlowEffect" Color="#00FFFF" BlurRadius="20" ShadowDepth="0" Opacity="0.8"/>
+
+        <Style x:Key="GlowingText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextBright}"/>
+            <Setter Property="Effect" Value="{StaticResource CyanGlowEffect}"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <Style x:Key="HoloPanel" TargetType="Border">
+            <Setter Property="Background" Value="#0A00FFFF"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CyanGlow}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Effect" Value="{StaticResource CyanGlowEffect}"/>
+        </Style>
+
+        <Style x:Key="CyberButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CyanGlow}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBright}"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,5"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#00FFFF20"/>
+                                <Setter Property="Effect" Value="{StaticResource CyanGlowEffect}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#00FFFF40"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CyberListBox" TargetType="ListBox">
+            <Setter Property="Background" Value="#05000000"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CyanGlow}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+        </Style>
+
+        <Style x:Key="CyberListBoxItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="TextBlock.TextWrapping" Value="Wrap"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource TextBright}"/>
+                    <Setter Property="Background" Value="#00FFFF20"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource TextBright}"/>
+                    <Setter Property="Background" Value="#00FFFF10"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="TextBox" x:Key="CyberTextBox">
+            <Setter Property="Background" Value="#0A00FFFF"/>
+            <Setter Property="Foreground" Value="#00FFFF"/>
+            <Setter Property="BorderBrush" Value="#00FFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="CaretBrush" Value="#00FFFF"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Height" Value="30"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="MainGrid">
+        <Grid.Background>
+            <LinearGradientBrush EndPoint="1,1" StartPoint="0,0">
+                <GradientStop Color="#000000" Offset="0"/>
+                <GradientStop Color="#000800" Offset="0.5"/>
+                <GradientStop Color="#000000" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Canvas x:Name="ParticleCanvas" Background="Transparent"/>
+        <Canvas x:Name="RippleCanvas" Background="Transparent"/>
+
+        <Grid x:Name="ContentGrid" Margin="25,15,25,15">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="75"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="45"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Border Grid.Row="0" Style="{StaticResource HoloPanel}" VerticalAlignment="Top" Height="65" Margin="0,5,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="⚡ ECHO OS" FontSize="22" FontWeight="Bold" 
+                               Style="{StaticResource GlowingText}" Margin="20,0,0,0" VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Column="1" Text="THE LIVING OPERATING SYSTEM" 
+                               FontSize="12" Style="{StaticResource GlowingText}" 
+                               VerticalAlignment="Center" HorizontalAlignment="Center"
+                               Opacity="0.6"/>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,8,15,8" VerticalAlignment="Center">
+                        <Button x:Name="ScanButton" Content="🔍 SCAN" Style="{StaticResource CyberButton}" 
+                                Margin="5,0" Click="ScanButton_Click"/>
+                        <Button x:Name="BoostButton" Content="⚡ BOOST" Style="{StaticResource CyberButton}" 
+                                Margin="5,0" Click="BoostButton_Click"/>
+                        <Button x:Name="ResetButton" Content="⟳ RESET" Style="{StaticResource CyberButton}" 
+                                Margin="5,0" Click="ResetButton_Click"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="3" Style="{StaticResource HoloPanel}" 
+                            Margin="0,8,20,8" Padding="8,0" MouseLeftButtonDown="Header_MouseLeftButtonDown" VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="LiveStatusText" Text="OBSERVING" 
+                                       Style="{StaticResource GlowingText}" FontSize="11" VerticalAlignment="Center"/>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <Button x:Name="MinimizeBtn" Content="—" Width="26" Background="Black" Foreground="White"  Height="20" Click="MinimizeButton_Click" Style="{StaticResource CyberButton}" Margin="4,0,0,0"/>
+                                <Button x:Name="MaximizeBtn" Content="▢" Width="26" Height="20" Background="Black" Foreground="White" Click="MaximizeButton_Click" Style="{StaticResource CyberButton}" Margin="4,0,0,0"/>
+                                <Button x:Name="CloseBtn" Content="✕" Width="26" Height="20" Background="Black" Foreground="White" Click="CloseButton_Click" Style="{StaticResource CyberButton}" Margin="4,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Main Content -->
+            <Grid Grid.Row="1" Margin="0,10,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT COLUMN -->
+                <Grid Grid.Column="0" Margin="0,0,12,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Clickable Orb -->
+                    <Border Grid.Row="0" Height="280" Margin="0,0,0,12" Style="{StaticResource HoloPanel}"
+                            MouseLeftButtonDown="Orb_Click">
+                        <Grid>
+                            <Viewbox Stretch="Uniform" StretchDirection="Both">
+                                <Canvas x:Name="CoreCanvas" Width="220" Height="220" 
+                                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Cursor="Hand">
+                                    <Ellipse x:Name="OuterGlow" Width="130" Height="130" 
+                                             Canvas.Left="45" Canvas.Top="45"
+                                             Fill="#00FFFF" Opacity="0.15">
+                                        <Ellipse.Effect>
+                                            <DropShadowEffect Color="#00FFFF" BlurRadius="50"/>
+                                        </Ellipse.Effect>
+                                    </Ellipse>
+                                    <Ellipse x:Name="CoreOrb" Width="60" Height="60" 
+                                             Canvas.Left="80" Canvas.Top="80"
+                                             Fill="#00FFFF" Opacity="0.9">
+                                        <Ellipse.Effect>
+                                            <DropShadowEffect Color="#00FFFF" BlurRadius="35"/>
+                                        </Ellipse.Effect>
+                                    </Ellipse>
+                                    <Ellipse x:Name="InnerCore" Width="25" Height="25" 
+                                             Canvas.Left="97.5" Canvas.Top="97.5"
+                                             Fill="#FFFFFF" Opacity="0.95"/>
+                                    <Ellipse x:Name="Energy1" Width="5" Height="5" Fill="#00FFFF" Opacity="0.8"/>
+                                    <Ellipse x:Name="Energy2" Width="4" Height="4" Fill="#00FFFF" Opacity="0.7"/>
+                                    <Ellipse x:Name="Energy3" Width="6" Height="6" Fill="#00FFFF" Opacity="0.6"/>
+                                    <Ellipse x:Name="Energy4" Width="4" Height="4" Fill="#00FFFF" Opacity="0.9"/>
+                                    <Ellipse x:Name="Energy5" Width="5" Height="5" Fill="#00FFFF" Opacity="0.5"/>
+                                    <Ellipse x:Name="Energy6" Width="4" Height="4" Fill="#00FFFF" Opacity="0.8"/>
+                                    <Ellipse x:Name="Energy7" Width="5" Height="5" Fill="#00FF88" Opacity="0.7"/>
+                                    <Ellipse x:Name="Energy8" Width="4" Height="4" Fill="#00FF88" Opacity="0.6"/>
+                                    <TextBlock Canvas.Left="85" Canvas.Top="178" Text="⏺ CLICK ME ⏺" 
+                                               FontSize="8" Foreground="#00FFFF" Opacity="0.4"/>
+                                </Canvas>
+                            </Viewbox>
+
+                            <StackPanel VerticalAlignment="Bottom" Margin="12" Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock x:Name="AwarenessText" Text="AWARENESS: 1%" Style="{StaticResource GlowingText}" FontSize="10" Margin="6"/>
+                                <TextBlock x:Name="StabilityText" Text="STABILITY: 85%" Style="{StaticResource GlowingText}" FontSize="10" Margin="6"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Memory Core -->
+                    <Border Grid.Row="1" Height="200" Margin="0,0,0,12" Style="{StaticResource HoloPanel}">
+                        <Grid>
+                            <TextBlock Text="🧠 MEMORY CORE" Style="{StaticResource GlowingText}" FontSize="12" Margin="12,6" FontWeight="Bold"/>
+                            <TextBlock Text="DRAG FRAGMENTS" FontSize="7" Foreground="#FFAA00" Margin="12,22" HorizontalAlignment="Right"/>
+                            <ScrollViewer Margin="12,30,12,8" AllowDrop="True" Drop="MemoryGrid_Drop">
+                                <ListBox x:Name="MemoryListBox" Style="{StaticResource CyberListBox}"
+                                         ItemContainerStyle="{StaticResource CyberListBoxItem}"
+                                         Background="Transparent" BorderThickness="0"
+                                         FontSize="9"/>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <!-- Interactive Console - FIXED -->
+                    <Border Grid.Row="2" Style="{StaticResource HoloPanel}">
+                        <Grid>
+                            <TextBlock Text="💬 INTERACTIVE CONSOLE" Style="{StaticResource GlowingText}" FontSize="11" Margin="12,8" FontWeight="Bold"/>
+
+                            <StackPanel Margin="12,40,12,12" Orientation="Vertical">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,0,0,10">
+                                    <TextBlock Text="&gt; " Style="{StaticResource GlowingText}" FontSize="11" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBox x:Name="CommandInput" Style="{StaticResource CyberTextBox}" Width="220" 
+                                             KeyDown="CommandInput_KeyDown" VerticalAlignment="Center"/>
+                                    <Button Content="EXECUTE" Style="{StaticResource CyberButton}" 
+                                            FontSize="10" Height="30" Click="ExecuteCommand_Click" Margin="10,0,0,0" Padding="12,0"/>
+                                </StackPanel>
+
+                                <TextBlock Text="Available commands: help, scan, boost, evolve, anomaly, clear, speak [text]" 
+                                           FontSize="7" Foreground="#33CCCC" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- CENTER COLUMN -->
+                <Grid Grid.Column="1" Margin="6,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Reality Core -->
+                    <Border Grid.Row="0" Height="230" Margin="0,0,0,12" Style="{StaticResource HoloPanel}">
+                        <Grid>
+                            <TextBlock Text="🌀 REALITY CORE" Style="{StaticResource GlowingText}" FontSize="12" Margin="12,6" FontWeight="Bold"/>
+                            <Grid Margin="12,35,12,12">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Reality Stability" Style="{StaticResource GlowingText}" FontSize="10"/>
+                                <ProgressBar Grid.Row="0" Grid.Column="1" x:Name="RealityStabilityBar" Height="8" Foreground="#00FFFF" Background="#0A00FFFF" Margin="8,0,0,0"/>
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Reality Drift" Style="{StaticResource GlowingText}" FontSize="10" Margin="0,8,0,0"/>
+                                <ProgressBar Grid.Row="1" Grid.Column="1" x:Name="RealityDriftBar" Height="8" Foreground="#B000FF" Background="#0AB000FF" Margin="8,8,0,0"/>
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Observation Strength" Style="{StaticResource GlowingText}" FontSize="10" Margin="0,8,0,0"/>
+                                <ProgressBar Grid.Row="2" Grid.Column="1" x:Name="ObsStrengthBar" Height="8" Foreground="#00FF88" Background="#0A00FF88" Margin="8,8,0,0"/>
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Reality Confidence" Style="{StaticResource GlowingText}" FontSize="10" Margin="0,8,0,0"/>
+                                <ProgressBar Grid.Row="3" Grid.Column="1" x:Name="RealityConfidenceBar" Height="8" Foreground="#00FFFF" Background="#0A00FFFF" Margin="8,8,0,0"/>
+
+                                <TextBlock Grid.Row="4" Grid.Column="0" Text="Reality Layers" Style="{StaticResource GlowingText}" FontSize="10" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="4" Grid.Column="1" x:Name="RealityLayersText" Text="7" Style="{StaticResource GlowingText}" FontSize="10" Margin="8,8,0,0"/>
+
+                                <TextBlock Grid.Row="5" Grid.Column="0" Text="Reality Anchors" Style="{StaticResource GlowingText}" FontSize="10" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="5" Grid.Column="1" x:Name="RealityAnchorsText" Text="12" Style="{StaticResource GlowingText}" FontSize="10" Margin="8,8,0,0"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Timeline -->
+                    <Border Grid.Row="1" Height="195" Margin="0,0,0,12" Style="{StaticResource HoloPanel}">
+                        <Grid>
+                            <TextBlock Text="⏱️ TIMELINE ENGINE" Style="{StaticResource GlowingText}" FontSize="12" Margin="12,6" FontWeight="Bold"/>
+                            <TextBlock Text="RECORDING" FontSize="8" Foreground="#FF4444" Margin="12,22" HorizontalAlignment="Right"/>
+                            <ScrollViewer Margin="12,30,12,8">
+                                <ListBox x:Name="TimelineListBox" Style="{StaticResource CyberListBox}"
+                                         ItemContainerStyle="{StaticResource CyberListBoxItem}"
+                                         Background="Transparent" BorderThickness="0"
+                                         FontSize="9"/>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <!-- SIGNAL NETWORK - FIXED: All content inside border -->
+                    <Border Grid.Row="2" Style="{StaticResource HoloPanel}">
+                        <Grid>
+                            <TextBlock Text="📡 SIGNAL NETWORK" Style="{StaticResource GlowingText}" FontSize="12" Margin="12,8" FontWeight="Bold"/>
+
+                            <!-- Pattern Game Button moved down -->
+                            <Button x:Name="PatternGameButton" Content=" TAlk to Aliens" 
+                                    Style="{StaticResource CyberButton}" FontSize="10"
+                                    Margin="0,170,0,0" Height="32" Click="PatternGameButton_Click" VerticalAlignment="Top" RenderTransformOrigin="0.5,0.5">
+                                <Button.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform/>
+                                        <SkewTransform AngleX="10.66"/>
+                                        <RotateTransform/>
+                                        <TranslateTransform X="3.012"/>
+                                    </TransformGroup>
+                                </Button.RenderTransform>
+                            </Button>
+
+                            <!-- Signal bars with proper spacing -->
+                            <StackPanel Margin="12,85,12,15">
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="50"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Signal Strength" Style="{StaticResource GlowingText}" FontSize="10" VerticalAlignment="Center"/>
+                                    <ProgressBar Grid.Column="1" x:Name="SignalStrengthBar" Height="8" Foreground="#00FFFF" Background="#0A00FFFF" Margin="10,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" x:Name="SignalStrengthValue" Text="92%" Style="{StaticResource GlowingText}" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="50"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Signal Noise" Style="{StaticResource GlowingText}" FontSize="10" VerticalAlignment="Center"/>
+                                    <ProgressBar Grid.Column="1" x:Name="SignalNoiseBar" Height="8" Foreground="#B000FF" Background="#0AB000FF" Margin="10,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" x:Name="SignalNoiseValue" Text="8%" Style="{StaticResource GlowingText}" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="50"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Synchronization" Style="{StaticResource GlowingText}" FontSize="10" VerticalAlignment="Center"/>
+                                    <ProgressBar Grid.Column="1" x:Name="SyncBar" Height="8" Foreground="#00FF88" Background="#0A00FF88" Margin="10,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="2" x:Name="SyncValue" Text="0%" Style="{StaticResource GlowingText}" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- RIGHT COLUMN -->
+                <Grid Grid.Column="2" Margin="12,0,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Observation Logs -->
+                    <Border Grid.Row="0" Margin="0,0,0,12" Style="{StaticResource HoloPanel}">
+                        <Grid>
+                            <TextBlock Text="📋 OBSERVATION LOGS" Style="{StaticResource GlowingText}" FontSize="12" Margin="12,8" FontWeight="Bold"/>
+                            <TextBlock Text="STREAMING" FontSize="8" Foreground="#00FF88" Margin="12,25" HorizontalAlignment="Right"/>
+                            <ScrollViewer Margin="12,35,12,10" VerticalScrollBarVisibility="Auto">
+                                <ListBox x:Name="ObservationListBox" Style="{StaticResource CyberListBox}"
+                                         ItemContainerStyle="{StaticResource CyberListBoxItem}"
+                                         Background="Transparent" BorderThickness="0"
+                                         FontSize="9"/>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <!-- Console -->
+                    <Border Grid.Row="1" Height="140" Style="{StaticResource HoloPanel}">
+                        <Grid>
+                            <TextBlock Text="&gt;_ SYSTEM CONSOLE" Style="{StaticResource GlowingText}" FontSize="10" Margin="12,6" FontWeight="Bold"/>
+                            <TextBlock x:Name="GameScoreText" Text="SCORE: 0" FontSize="8" Foreground="#FFAA00" Margin="12,24" HorizontalAlignment="Right"/>
+                            <ScrollViewer Margin="12,32,12,8" VerticalScrollBarVisibility="Auto">
+                                <ListBox x:Name="ConsoleListBox" Style="{StaticResource CyberListBox}"
+                                         ItemContainerStyle="{StaticResource CyberListBoxItem}"
+                                         Background="Transparent" BorderThickness="0" 
+                                         FontSize="8"/>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- Footer -->
+            <Border Grid.Row="2" Style="{StaticResource HoloPanel}" VerticalAlignment="Center" Height="40">
+                <Grid>
+                    <TextBlock x:Name="FooterText" Text="ECHO consciousness active | Monitoring reality coherence" 
+                               Style="{StaticResource GlowingText}" FontSize="9" VerticalAlignment="Center" 
+                               HorizontalAlignment="Left" Margin="15,0,0,0" Opacity="0.6"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0">
+                        <TextBlock x:Name="FooterMemoryCount" Text="MEM: 0" Style="{StaticResource GlowingText}" FontSize="8" Margin="8,0"/>
+                        <TextBlock x:Name="FooterObsCount" Text="OBS: 0" Style="{StaticResource GlowingText}" FontSize="8" Margin="8,0"/>
+                        <TextBlock x:Name="FooterAnomalyCount" Text="ANOM: 0" Style="{StaticResource GlowingText}" FontSize="8" Margin="8,0"/>
+                        <TextBlock x:Name="FooterUptimeText" Text="UPTIME: 00:00:00" Style="{StaticResource GlowingText}" FontSize="8" Margin="8,0"/>
+                        <TextBlock x:Name="FooterEasterEggCounter" Text="🎮 0/7" Style="{StaticResource GlowingText}" FontSize="8" Margin="8,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Alien Talk Game Overlay -->
+        <!-- Alien Talk Game Overlay -->
+        <Border x:Name="GameOverlay" Background="#CC000000" Visibility="Collapsed" 
+        HorizontalAlignment="Center" VerticalAlignment="Center" Width="420" Height="420"
+        CornerRadius="15" BorderBrush="#00FFFF" BorderThickness="2"
+        Panel.ZIndex="1000">
+            <Grid>
+                <TextBlock x:Name="GameTitleText" Text="👽 TALK TO ALIENS" Style="{StaticResource GlowingText}" 
+                   FontSize="16" HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                <TextBlock x:Name="GameInstructionText" Text="Press the keys shown to communicate..." 
+                   Foreground="#33CCCC" FontSize="10" HorizontalAlignment="Center" Margin="0,38,0,0"/>
+
+                <!-- Centered Orb area -->
+                <Viewbox HorizontalAlignment="Center" VerticalAlignment="Center" Width="280" Height="280">
+                    <Canvas x:Name="AlienOrbCanvas" Width="220" Height="220">
+                        <Ellipse x:Name="AlienOuterGlow" Width="130" Height="130" Canvas.Left="45" Canvas.Top="45" Fill="#00FFFF" Opacity="0.15">
+                            <Ellipse.Effect>
+                                <DropShadowEffect Color="#00FFFF" BlurRadius="50"/>
+                            </Ellipse.Effect>
+                        </Ellipse>
+                        <Ellipse x:Name="AlienCoreOrb" Width="60" Height="60" Canvas.Left="80" Canvas.Top="80" Fill="#00FFFF" Opacity="0.9">
+                            <Ellipse.Effect>
+                                <DropShadowEffect Color="#00FFFF" BlurRadius="35"/>
+                            </Ellipse.Effect>
+                        </Ellipse>
+                        <Ellipse x:Name="AlienInnerCore" Width="25" Height="25" Canvas.Left="97.5" Canvas.Top="97.5" Fill="#FFFFFF" Opacity="0.95"/>
+                    </Canvas>
+                </Viewbox>
+
+                <!-- Prompt text - make it BIG and visible -->
+                <Border Background="#0A00FFFF" BorderBrush="#00FFFF" BorderThickness="1" CornerRadius="5"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,80" Padding="20,10">
+                    <TextBlock x:Name="AlienBottomText" Text="Processing..." Style="{StaticResource GlowingText}" 
+                       FontSize="18" FontWeight="Bold"/>
+                </Border>
+
+                <Button x:Name="CloseGameBtn" Content="CLOSE" Style="{StaticResource CyberButton}" 
+                Width="100" Height="32" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,16" Click="CloseGameButton_Click"/>
+            </Grid>
+        </Border>
+
+        <Rectangle x:Name="ScanLine" Height="2" Fill="#00FFFF" Opacity="0.25" VerticalAlignment="Top" HorizontalAlignment="Stretch"/>
+    </Grid>
+</Window>
