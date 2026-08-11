@@ -7,7 +7,7 @@ namespace ECHO_OS.Services
 {
     // OOP: ENCAPSULATION - TTS logic hidden
     // OOP: IDisposable - Cleanup pattern
-    // DEVELOPED BY: Armash Talha
+    
     // RELATED TO: MainWindow.xaml.cs - Imp(), Norm(), ExecuteSpeech(), Welcome()
     public class TtsService : IDisposable
     {

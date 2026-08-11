@@ -8,7 +8,7 @@ namespace ECHO_OS.Services
 {
     // OOP: ENCAPSULATION - Audio logic hidden
     // OOP: IDisposable - Cleanup pattern
-    // DEVELOPED BY: Armash Talha
+
     // RELATED TO: MainWindow.xaml.cs - Play(), PlayAlienSound(), ActivateWarningState()
     public class AudioManager : IDisposable
     {

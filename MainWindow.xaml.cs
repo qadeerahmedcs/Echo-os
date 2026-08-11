@@ -12,7 +12,7 @@ using ECHO_OS.Services;
 namespace ECHO_OS
 {
     // OOP: INHERITANCE - MainWindow inherits from Window
-    // DEVELOPED BY: Ebad Akram (Lead/UI), Qadeer Ahmed (Logic), Jazib Kamran (Alien Game), Armash Talha (Audio/Speech)
+  
     // RELATED FILES: AudioManager.cs, TtsService.cs
     public partial class MainWindow : Window
     {
